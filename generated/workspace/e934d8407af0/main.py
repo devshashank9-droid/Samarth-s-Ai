@@ -1,0 +1,1 @@
+print('Hello from Python: 5+5=', 5+5)

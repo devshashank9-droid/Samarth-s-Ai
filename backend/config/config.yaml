@@ -1,0 +1,40 @@
+ollama:
+  host: "http://localhost:11434"
+  timeout_seconds: 60
+  max_retries: 2
+  retry_delay_seconds: 1.0
+
+models:
+  coding: "qwen2.5-coder:latest"
+  router: "llama3.2:latest"
+  reasoning: "llama3.2:latest"
+
+sandbox:
+  timeout_seconds: 30
+  max_memory_mb: 512
+  workspace_dir: "./generated/workspace"
+  max_output_length: 65536
+  blocked_modules:
+    - "socket"
+    - "subprocess"
+    - "ctypes"
+    - "winreg"
+    - "pty"
+    - "paramiko"
+    - "requests"
+    - "urllib"
+    - "http.client"
+    - "ftplib"
+    - "telnetlib"
+    - "smtplib"
+  blocked_builtins:
+    - "eval"
+    - "exec"
+    - "compile"
+    - "__import__"
+
+agent:
+  max_retries: 3
+  coding_temperature: 0.2
+  reasoning_temperature: 0.5
+  router_temperature: 0.0

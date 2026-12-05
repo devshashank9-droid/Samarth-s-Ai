@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Samarth's AI Workbench | Sovereign & Offline</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="app-header">
+    <div class="brand-section">
+      <div class="brand-logo">⚡</div>
+      <div class="brand-text">
+        <h1>Samarth's AI <span class="brand-badge">v2.0 OFFLINE</span></h1>
+        <div class="brand-subtitle">
+          Developed by <span class="creator">Devill KK 😈😈assisted by Shashank Dev, and co-assisted by team Code Samarth</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-status">
+      <div class="status-pill" id="system-status-indicator" title="Local Ollama & GPU Status">
+        <span class="status-dot"></span>
+        <span id="header-model-name">Loading Model...</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button class="btn-header" id="btn-open-tree" title="View Project Directory Tree (/tree)">
+        🌳 <span>Tree</span>
+      </button>
+      <button class="btn-header" id="btn-open-files" title="View Remembered File Locations (/files)">
+        📂 <span>Files</span>
+      </button>
+      <button class="btn-header" id="btn-open-status" title="View System & GPU Status (/status)">
+        📊 <span>Status</span>
+      </button>
+      <button class="btn-header" id="btn-open-rag" title="Upload Document to RAG Knowledge Base (/rag)">
+        📚 <span>RAG</span>
+      </button>
+      <button class="btn-header" id="btn-open-tickets" title="Inspect Pending File Edit Tickets (/tickets)">
+        🎫 <span id="tickets-badge-text">Tickets</span>
+      </button>
+      <button class="btn-header primary" id="btn-new-session" title="Start Fresh Chat Session (/new)">
+        ➕ <span>New</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Chat Workspace -->
+  <main class="app-main">
+    <section class="chat-container">
+      
+      <!-- Messages Thread Scroll Area -->
+      <div class="messages-scroll" id="messages-container">
+        
+        <!-- Welcome Hero View (Shown on Fresh Session) -->
+        <div class="welcome-hero" id="welcome-hero">
+          <div class="hero-icon">⚡</div>
+          <h2 class="hero-title">Welcome to Samarth's AI Workbench</h2>
+          <p class="hero-description">
+            Your 100% sovereign, local AI companion. Equipped with high-speed GPU reasoning, autonomous multi-language code generation & sandboxed self-repair, persistent file memory, local document RAG, and acoustic voice controls.
+          </p>
+          <div class="hero-cards-grid">
+            <div class="hero-card" onclick="insertPrompt('/tree')">
+              <div class="hero-card-icon">🌳</div>
+              <div class="hero-card-title">Project Tree (/tree)</div>
+              <div class="hero-card-desc">Inspect real directory structure and files on disk.</div>
+            </div>
+            <div class="hero-card" onclick="insertPrompt('/files')">
+              <div class="hero-card-icon">📂</div>
+              <div class="hero-card-title">Remembered Files (/files)</div>
+              <div class="hero-card-desc">Review all files tracked and created in persistent memory.</div>
+            </div>
+            <div class="hero-card" onclick="insertPrompt('Write a python script to test file reading and output')">
+              <div class="hero-card-icon">💻</div>
+              <div class="hero-card-title">Autonomous Coding</div>
+              <div class="hero-card-desc">Generate, test, and self-heal code in an isolated sandbox.</div>
+            </div>
+            <div class="hero-card" onclick="insertPrompt('give me the complete presentation script for naksha ai to explain to judges')">
+              <div class="hero-card-icon">🎤</div>
+              <div class="hero-card-title">Pitch & Speech Scripts</div>
+              <div class="hero-card-desc">Deliver professional verbal presentations for hackathons.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dynamic Message Bubbles will be injected here -->
+      </div>
+
+      <!-- Thinking / Processing Indicator -->
+      <div class="typing-row" id="typing-indicator" style="display: none; padding-left: 10%;">
+        <div class="typing-bubble">
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <div class="typing-dot"></div>
+          <span class="typing-text">Samarth's AI is processing your request...</span>
+        </div>
+      </div>
+
+      <!-- Input Area & Quick Command Helper -->
+      <footer class="input-section">
+        
+        <!-- Quick Command Chips Bar -->
+        <div class="quick-chips-bar" id="quick-chips-bar">
+          <button class="command-chip highlight" onclick="runQuickCommand('/tree')">🌳 /tree</button>
+          <button class="command-chip highlight" onclick="runQuickCommand('/files')">📂 /files</button>
+          <button class="command-chip" onclick="runQuickCommand('/status')">📊 /status</button>
+          <button class="command-chip" onclick="runQuickCommand('/models')">🤖 /models</button>
+          <button class="command-chip" onclick="runQuickCommand('/new')">➕ /new</button>
+          <button class="command-chip" onclick="runQuickCommand('/clear')">🧹 /clear</button>
+          <button class="command-chip" onclick="toggleVoiceRecording()">🎤 /mic</button>
+          <button class="command-chip" onclick="openHelpModal()">❓ /help</button>
+        </div>
+
+        <!-- Floating Slash Command Autocomplete Popover -->
+        <div class="command-autocomplete-popover" id="command-autocomplete">
+          <!-- Autocomplete items dynamically rendered by app.js -->
+        </div>
+
+        <!-- Main Input Box Bar -->
+        <div class="input-box-wrapper">
+          <textarea 
+            id="chat-input" 
+            class="chat-textarea" 
+            placeholder="Ask Samarth's AI, or type '/' for commands (e.g. /tree, /files)..." 
+            rows="1"
+          ></textarea>
+          
+          <div class="input-tools">
+            <button class="btn-icon-input" id="btn-mic" title="Voice Input (Push-to-Talk / Web Speech)">
+              🎤
+            </button>
+            <button class="btn-send" id="btn-send" title="Send Request (Enter)">
+              ➤
+            </button>
+          </div>
+        </div>
+      </footer>
+
+    </section>
+  </main>
+
+  <!-- Side Drawer: Project Directory Tree Explorer (/tree) -->
+  <div class="drawer-backdrop" id="tree-drawer-backdrop">
+    <aside class="side-drawer" id="tree-drawer">
+      <div class="drawer-header">
+        <div class="drawer-title">🌳 Project Directory Tree</div>
+        <button class="btn-close-drawer" onclick="closeTreeDrawer()">✕</button>
+      </div>
+      <div class="drawer-content">
+        <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+          <input type="text" id="tree-path-input" style="flex: 1; background: var(--bg-dark); border: 1px solid var(--border-color); color: #fff; padding: 6px 10px; border-radius: var(--radius-sm); font-size: 0.8rem; font-family: var(--font-mono);" placeholder="Filter file or folder name (e.g. backend, frontend, app.js)..." onkeydown="if(event.key==='Enter') loadProjectTree()">
+          <button class="btn-header primary" onclick="loadProjectTree()" style="padding: 6px 10px; font-size: 0.75rem;">🔍 Tree</button>
+          <button class="btn-header" onclick="resetProjectTree()" style="padding: 6px 8px; font-size: 0.75rem;">All</button>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span style="font-size: 0.75rem; color: var(--text-dim);" id="tree-path-label">Target: . (Full Project)</span>
+          <button class="btn-header" onclick="loadProjectTree()" style="padding: 2px 6px; font-size: 0.7rem;">🔄</button>
+        </div>
+        <div class="tree-view-wrapper" id="tree-view-content">
+          Loading directory tree...
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Side Drawer: Remembered File Locations (/files) -->
+  <div class="drawer-backdrop" id="files-drawer-backdrop">
+    <aside class="side-drawer" id="files-drawer">
+      <div class="drawer-header">
+        <div class="drawer-title">📂 Remembered Files</div>
+        <button class="btn-close-drawer" onclick="closeFilesDrawer()">✕</button>
+      </div>
+      <div class="drawer-content">
+        <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+          <input type="text" id="files-filter-input" style="flex: 1; background: var(--bg-dark); border: 1px solid var(--border-color); color: #fff; padding: 6px 10px; border-radius: var(--radius-sm); font-size: 0.8rem; font-family: var(--font-mono);" placeholder="Filter files (e.g. py, html, main)..." oninput="loadRememberedFiles()">
+          <button class="btn-header" onclick="loadRememberedFiles()" style="padding: 6px 10px; font-size: 0.75rem;">Search</button>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span style="font-size: 0.75rem; color: var(--text-dim);" id="files-count-label">0 files recorded</span>
+          <button class="btn-header" onclick="loadRememberedFiles()" style="padding: 2px 6px; font-size: 0.7rem;">🔄</button>
+        </div>
+        <div id="remembered-files-list">
+          Loading remembered files...
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal: System Status (/status) -->
+  <div class="modal-backdrop" id="status-modal-backdrop">
+    <div class="modal-window">
+      <div class="modal-header">
+        <div class="modal-title">📊 System Telemetry & Status</div>
+        <button class="btn-close-drawer" onclick="closeStatusModal()">✕</button>
+      </div>
+      <div class="modal-body" id="status-modal-content">
+        Loading system telemetry...
+      </div>
+      <div class="modal-footer">
+        <button class="btn-header" onclick="loadSystemStatus()">Refresh Status</button>
+        <button class="btn-header primary" onclick="closeStatusModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: RAG Document Ingestion (/rag) -->
+  <div class="modal-backdrop" id="rag-modal-backdrop">
+    <div class="modal-window" style="width: 680px;">
+      <div class="modal-header">
+        <div class="modal-title">📚 Local RAG Knowledge Base (ChromaDB)</div>
+        <button class="btn-close-drawer" onclick="closeRagModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- RAG KB Stats Card -->
+        <div id="rag-kb-stats" style="margin-bottom: 16px; padding: 12px 16px; background: rgba(56, 189, 248, 0.06); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: var(--radius-sm);">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <div style="font-weight: 700; color: var(--accent-cyan); font-size: 0.95rem;">⚡ Knowledge Base Status</div>
+            <button class="btn-header" id="btn-reset-rag" onclick="resetRagKnowledgeBase()" style="font-size: 0.75rem; padding: 4px 10px; color: var(--accent-red); border-color: rgba(239, 68, 68, 0.3);">🗑️ Reset Knowledge Base</button>
+          </div>
+          <div id="rag-stats-content" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5;">
+            Loading knowledge base metrics...
+          </div>
+        </div>
+
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+          Ingest local PDF, Word (.docx), Excel (.xlsx), code, or text files into your offline ChromaDB vector store.
+        </p>
+        <div class="drop-zone" id="rag-drop-zone">
+          <input type="file" id="rag-file-input" style="display: none;" accept=".pdf,.docx,.xlsx,.txt,.py,.js,.html,.cpp,.c,.json,.md,.csv">
+          <div class="drop-zone-icon">📁</div>
+          <div class="drop-zone-title">Click to Browse or Drag & Drop File Here</div>
+          <div class="drop-zone-hint">Supports PDF, DOCX, XLSX, TXT, MD, PY, JS, CPP, JSON, CSV (Max 50MB)</div>
+        </div>
+        <div id="rag-upload-status" style="margin-top: 14px; font-size: 0.85rem;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-header" onclick="closeRagModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Pending File Edit Ticket Confirmation (/confirm) -->
+  <div class="modal-backdrop" id="tickets-modal-backdrop">
+    <div class="modal-window" style="width: 720px;">
+      <div class="modal-header">
+        <div class="modal-title">🎫 Pending File Edit Ticket</div>
+        <button class="btn-close-drawer" onclick="closeTicketsModal()">✕</button>
+      </div>
+      <div class="modal-body" id="ticket-modal-body">
+        No pending tickets.
+      </div>
+      <div class="modal-footer" id="ticket-modal-footer">
+        <button class="btn-header" onclick="closeTicketsModal()">Dismiss</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Help & Slash Commands Guide (/help) -->
+  <div class="modal-backdrop" id="help-modal-backdrop">
+    <div class="modal-window" style="width: 650px;">
+      <div class="modal-header">
+        <div class="modal-title">❓ Workbench Command Guide</div>
+        <button class="btn-close-drawer" onclick="closeHelpModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 16px;">
+          Type these commands directly into the chat input or click their quick-action buttons:
+        </p>
+        <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem;">
+          <thead>
+            <tr style="border-bottom: 1px solid var(--border-color); text-align: left; color: var(--accent-cyan);">
+              <th style="padding: 8px;">Command</th>
+              <th style="padding: 8px;">Description</th>
+              <th style="padding: 8px;">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 8px; font-family: var(--font-mono); color: var(--accent-cyan);">/tree</td>
+              <td style="padding: 8px;">Display real project directory structure on disk</td>
+              <td style="padding: 8px;"><button class="btn-header" onclick="closeHelpModal(); runQuickCommand('/tree')">Run</button></td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 8px; font-family: var(--font-mono); color: var(--accent-cyan);">/files</td>
+              <td style="padding: 8px;">View remembered file locations tracked across sessions</td>
+              <td style="padding: 8px;"><button class="btn-header" onclick="closeHelpModal(); runQuickCommand('/files')">Run</button></td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 8px; font-family: var(--font-mono); color: var(--accent-cyan);">/status</td>
+              <td style="padding: 8px;">Check live LLM engine, GPU VRAM & memory telemetry</td>
+              <td style="padding: 8px;"><button class="btn-header" onclick="closeHelpModal(); runQuickCommand('/status')">Run</button></td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 8px; font-family: var(--font-mono); color: var(--accent-cyan);">/models</td>
+              <td style="padding: 8px;">List locally available Ollama AI models</td>
+              <td style="padding: 8px;"><button class="btn-header" onclick="closeHelpModal(); runQuickCommand('/models')">Run</button></td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 8px; font-family: var(--font-mono); color: var(--accent-cyan);">/new</td>
+              <td style="padding: 8px;">Start a fresh conversation session</td>
+              <td style="padding: 8px;"><button class="btn-header" onclick="closeHelpModal(); runQuickCommand('/new')">Run</button></td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 8px; font-family: var(--font-mono); color: var(--accent-cyan);">/clear</td>
+              <td style="padding: 8px;">Clear the chat screen</td>
+              <td style="padding: 8px;"><button class="btn-header" onclick="closeHelpModal(); runQuickCommand('/clear')">Run</button></td>
+            </tr>
+            <tr style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 8px; font-family: var(--font-mono); color: var(--accent-cyan);">/mic</td>
+              <td style="padding: 8px;">Toggle speech-to-text voice input</td>
+              <td style="padding: 8px;"><button class="btn-header" onclick="closeHelpModal(); toggleVoiceRecording()">Run</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-header primary" onclick="closeHelpModal()">Got it, Sir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Main Frontend Application Logic -->
+  <script src="/static/js/app.js"></script>
+</body>
+</html>
